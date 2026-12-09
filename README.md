@@ -16,7 +16,7 @@ Al iniciar se solicita pantalla o ventana con audio del sistema, hasta 60 FPS. S
 
 Los fragmentos no vacíos se acumulan y se combinan en un único `.webm` al detener la grabación. La descarga se inicia desde un enlace temporal y su URL se revoca después de un segundo. El nombre tiene el formato `snapkeep-record-DDMMYYYY-HHMMSS.webm`.
 
-Al detener, Snapkeep conserva los tracks hasta que `MediaRecorder` emite `stop`, para incluir el fragmento final. Si ese evento no llega, un respaldo los libera tras cinco segundos; si la grabación nunca arrancó o `stop()` falla, se liberan inmediatamente. Cerrar el Side Panel detiene la captura.
+Al detener desde el botón, Snapkeep conserva los tracks hasta que `MediaRecorder` emite `stop`, para incluir el fragmento final. Si ese evento no llega, un respaldo de cinco segundos descarga los fragmentos acumulados y libera los tracks. La finalización es idempotente para evitar descargas duplicadas si llega un evento tardío. Si la grabación nunca arrancó o `stop()` falla, los tracks se liberan inmediatamente. Si se cierra el Side Panel durante una grabación, se libera la sesión sin iniciar una descarga tardía.
 
 ## Interfaz
 
@@ -28,11 +28,15 @@ El Side Panel usa un diseño mobile-first que ocupa el viewport disponible. La m
 npm install
 npm run dev
 npm run lint
+npm test
+npm run test:coverage
+npx playwright install chromium
+npm run test:e2e
 npm run build
 npm run preview
 ```
 
-No existe una suite automatizada. Para probar manualmente la extensión, ejecuta `npm run build`, abre `chrome://extensions`, activa el modo de desarrollador y carga `dist/` como extensión desempaquetada. Pulsa el icono de Snapkeep para abrir el Side Panel y prueba selección de pantalla, audio, códecs, parada y descarga.
+Vitest prueba el hook con APIs de captura y `MediaRecorder` simuladas; la cobertura exige el 100 % de ramas, funciones, líneas y sentencias en `useScreenRecording.js`. Playwright comprueba el flujo de interfaz y descarga en Chromium, también con captura simulada porque el selector nativo de pantalla no se automatiza de forma fiable. Para validar captura real, ejecuta `npm run build`, abre `chrome://extensions`, activa el modo de desarrollador y carga `dist/` como extensión desempaquetada. Pulsa el icono de Snapkeep para abrir el Side Panel y prueba selección de pantalla, audio, códecs, parada y descarga.
 
 ## Recursos
 

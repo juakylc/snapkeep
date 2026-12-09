@@ -15,8 +15,8 @@
 - Adapt video bitrate to captured width, height, and FPS using `pixelsPerSecond * 0.18`, clamped to 1–100 Mbps. Audio is set to 256 kbps.
 - Accumulate non-empty `dataavailable` chunks and create one Blob on the recorder's `stop` event. Do not download one file per chunk.
 - Remove the video track's `ended` listener when stopping. Let an active recorder emit `stop` before releasing tracks so its final chunk is saved; release tracks immediately if recording never started or `stop()` throws.
-- Use the five-second stop-event fallback to release tracks if the recorder becomes inactive but does not emit `stop` in time. Cancel the fallback when `stop` arrives and keep track release idempotent.
-- If the Side Panel unmounts or its capture track ends, stop the recording and release its tracks.
+- Use the five-second stop-event fallback to download accumulated chunks and release tracks if the recorder does not emit `stop` in time. Cancel the fallback when `stop` arrives; make finalization and track release idempotent so late events cannot cause duplicate downloads.
+- If the user stops or the capture track ends, let the recorder emit `stop` and download normally. On actual Side Panel unmount, finalize without downloading late and release its tracks.
 - Download `snapkeep-record-DDMMYYYY-HHMMSS.webm` using `getDateTime()` from `src/functions/getDateTime.js`. Click a detached temporary anchor; do not insert it into `document.body`. Revoke the object URL after one second.
 
 ## UI and styling
