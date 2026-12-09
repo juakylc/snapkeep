@@ -1,0 +1,124 @@
+/* The four flexible rows create equal vertical gaps around the three content areas. */
+#root {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas:
+    "."
+    "brand"
+    "."
+    "controls"
+    "."
+    "credit"
+    ".";
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-inline: 1rem;
+  overflow-x: clip;
+}
+
+/* Keep the button and its optional error message together in the center row. */
+.app-shell {
+  display: grid;
+  grid-area: controls;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  width: min(100%, 24rem);
+}
+
+/* The microphone mark and heading form one horizontally centered brand unit. */
+.brand {
+  display: flex;
+  grid-area: brand;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.65rem, 3vw, 1.25rem);
+  width: 100%;
+  color: #006a9b;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 10vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+/* Build the round microphone logo from CSS shapes around the JSX stem and base. */
+.brand-mark {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(3.75rem, 18vw, 5rem);
+  aspect-ratio: 1;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 76 112 / 12%);
+}
+
+.brand-mark::before {
+  position: absolute;
+  top: 18%;
+  left: 37%;
+  width: 26%;
+  height: 42%;
+  border: 3px solid currentColor;
+  border-radius: 1rem;
+  content: '';
+}
+
+.brand-mark::after {
+  position: absolute;
+  top: 39%;
+  left: 22%;
+  width: 56%;
+  height: 34%;
+  border: 3px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 1.5rem 1.5rem;
+  content: '';
+}
+
+.mic-stem {
+  position: absolute;
+  top: 70%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 10%;
+  background: currentColor;
+}
+
+.mic-base {
+  position: absolute;
+  top: 80%;
+  left: 34%;
+  width: 32%;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+/* Keep the attribution centered in the final row of the vertical layout. */
+.brand-credit {
+  grid-area: credit;
+  color: #006a9b;
+  font-size: clamp(1.5rem, 7vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgb(255 255 255 / 16%);
+}
+
+@media (min-width: 480px) {
+  #root {
+    padding-inline: clamp(1.5rem, 6vw, 3rem);
+  }
+}

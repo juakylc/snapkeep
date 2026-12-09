@@ -3,47 +3,45 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color-scheme: light;
+  color: #123f58;
+  background-color: #f5bf3f;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --max-height: 600px;
-  --max-width: 600px;
 }
 
+/* Use border-box sizing consistently so responsive widths include padding and borders. */
 *, *::before, *::after {
   /* Include padding and border in box's size calculation*/
   box-sizing: border-box;
 }
 
+/* Keep flex and grid children from expanding beyond narrow Side Panel widths. */
 * {
   /* Prevent grid and flex problems  */
   min-width: 0;
 }
 
-body {
-  margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 600px;
-  min-width: 600px;
-  max-height: 600px;
-  max-width: 600px;
-  background-image: url("/background.png");
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
+/* Give the application root a measurable viewport height for its flexible layout. */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #242424;
-    background-color: #ffffff;
-  }
+/* Layer a soft glow over the warm brand gradient without a background image. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgb(255 255 255 / 52%), transparent 48%),
+    linear-gradient(145deg, #ffd45e 0%, #f8c13e 52%, #f0b52f 100%);
 }

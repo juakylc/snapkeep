@@ -1,3 +1,8 @@
+/**
+ * Formats the local date and time for Snapkeep's recording filename.
+ *
+ * @returns {string} A timestamp in `DDMMYYYY-HHMMSS` format.
+ */
 export default function getDateTime() {
     const date = new Date();
     const year = date.getFullYear().toString();

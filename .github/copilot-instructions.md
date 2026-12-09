@@ -1,30 +1,35 @@
 # Copilot instructions for Snapkeep
 
 ## Architecture
-- Snapkeep is a React 18 + Vite single-page app packaged as a Chrome MV3 extension; it has no backend or persistent storage.
-- `src/main.jsx` mounts `src/App.jsx`; `App.jsx` currently renders only `RecordButton`, so feature work usually belongs in `src/components/`.
-- `public/manifest.json` maps the extension action to `index.html`; `public/background.png` and `public/icons/` are copied unchanged into `dist/`.
-- The popup is intentionally constrained to `600px` by `600px` in `src/index.css`; preserve the fixed popup dimensions when changing layout.
-- `src/components/RecordButton.jsx` owns capture, `MediaRecorder`, lifecycle state, cleanup, and download behavior.
+- Snapkeep is a React 18 + Vite single-page app packaged as a Chrome MV3 extension. It has no backend or persistent storage.
+- `src/main.jsx` mounts `src/App.jsx` in `index.html`, which is the extension Side Panel page.
+- `src/App.jsx` renders the brand, `RecordButton`, and attribution. The brand text and microphone mark belong in JSX; `src/App.css` styles them.
+- `src/components/RecordButton.jsx` renders the recording button and any user-facing error. `src/hooks/useScreenRecording.js` owns capture, `MediaRecorder`, lifecycle, cleanup, and download behavior.
+- `public/manifest.json` declares the `sidePanel` permission and `side_panel.default_path`. `public/background.js` enables opening the panel when the extension action is clicked.
+- Do not add a dependency on `public/background.png`; the panel background and microphone mark are CSS. Public icon assets are copied into `dist/`.
 
 ## Recording flow
-- `recording` controls the button label and is set by `record()`; the `useEffect` starts or stops capture as its state changes.
-- Start logic is local inside the `useEffect` and stores the `[MediaStream, MediaRecorder]` pair in `mediaRef`, intentionally without adding it to effect dependencies.
-- `getDisplayMedia()` requests 60 FPS video and included system audio. Verify Chrome capture permissions and `systemAudio: "include"` support before changing capture constraints.
-- `MediaRecorder` selects the first supported type in this order: VP9/Opus, VP8/Opus, then H264/Opus.
-- Preserve high-quality output: video bitrate is adapted from captured width, height, and FPS, capped at `100 Mbps`; audio is set to `256 kbps`.
-- Stop on explicit state changes and on the first video track's `ended` event. Call `mediaRecorder.stop()` only outside `inactive` state and stop every stream track.
-- Downloaded chunks must be non-empty; create a temporary object URL, trigger `snapkeep-record-DDMMYYYY-HHMMSS.webm`, and revoke the URL after use.
-- `getDateTime()` in `src/functions/getDateTime.js` formats names as `DDMMYYYY-HHMMSS`; do not change that format without updating filename documentation.
+- The `recording` state in `useScreenRecording` starts explicitly as `false`; changing it starts or stops capture.
+- `getDisplayMedia()` requests video at up to 60 FPS, audio, and `systemAudio: "include"`. Verify Chrome support before changing capture constraints.
+- Select the first supported MIME type in this order: VP9/Opus, VP8/Opus, then H264/Opus.
+- Adapt video bitrate to captured width, height, and FPS using `pixelsPerSecond * 0.18`, clamped to 1–100 Mbps. Audio is set to 256 kbps.
+- Accumulate non-empty `dataavailable` chunks and create one Blob on the recorder's `stop` event. Do not download one file per chunk.
+- Remove the video track's `ended` listener when stopping. Let an active recorder emit `stop` before releasing tracks so its final chunk is saved; release tracks immediately if recording never started or `stop()` throws.
+- Use the five-second stop-event fallback to release tracks if the recorder becomes inactive but does not emit `stop` in time. Cancel the fallback when `stop` arrives and keep track release idempotent.
+- If the Side Panel unmounts or its capture track ends, stop the recording and release its tracks.
+- Download `snapkeep-record-DDMMYYYY-HHMMSS.webm` using `getDateTime()` from `src/functions/getDateTime.js`. Click a detached temporary anchor; do not insert it into `document.body`. Revoke the object URL after one second.
 
-## Styling and conventions
-- Component styles live beside components, such as `src/components/RecordButton.css`; global popup styles live in `src/index.css`.
-- Reuse CSS custom properties from `:root`; retain the existing record/stop palettes and fixed popup dimensions.
-- Use semicolon-free ES modules and default exports for component/function modules.
-- Import CSS from the component that uses it. Public assets use `/background.png` and `/icons/...` paths.
+## UI and styling
+- The Side Panel must be responsive and use the available viewport (`100dvh` with a `100vh` fallback); do not restore fixed popup dimensions.
+- In `src/App.css`, keep the brand, button, and credit horizontally centered and separated vertically by four equal flexible spaces.
+- Keep the logo and visible brand text in `src/App.jsx`; use CSS for its shapes and presentation. Do not render text through CSS pseudo-elements or use a background image.
+- Component styles live beside components; global viewport and background styles live in `src/index.css`.
+- Reuse CSS custom properties from `:root` and preserve the existing record/stop color palettes. The button has no white border/halo; retain a visible keyboard focus indicator and reduced-motion support.
+- Use semicolon-free ES modules and default exports for component/function modules. Import styles from the component or app that uses them.
+- Add JSDoc to every exported component, hook, and function, documenting its purpose and relevant inputs and return value. Add concise inline comments for non-obvious lifecycle, state, and event-ordering logic; do not add comments that merely restate obvious individual statements.
 
 ## Build and validation
-- Install and run: `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm run preview`.
-- `npm run lint` runs ESLint with React, hooks, refresh, and browser globals; it treats warnings as failures.
-- There is no test script or test suite. Do not invent test coverage claims.
-- Static checks cannot validate screen capture. Build first, then load `dist/` as an unpacked extension at `chrome://extensions` and manually test browser selection, audio, codec support, stop/download behavior, and track shutdown.
+- Available commands: `npm run dev`, `npm run lint`, `npm run build`, and `npm run preview`.
+- `npm run lint` treats warnings as failures.
+- There is no test script or automated test suite. Do not claim test coverage.
+- Static checks cannot validate screen capture. Build, then load `dist/` as an unpacked extension at `chrome://extensions` and manually test panel opening, source selection, audio, codecs, stop/download behavior, and track shutdown.
